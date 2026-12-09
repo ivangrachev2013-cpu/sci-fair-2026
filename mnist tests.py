@@ -28,7 +28,8 @@ def to_1d(a):
         for elem in range(0, len(a[row])):
             a_1d.append(a[row][elem])
     return a_1d
-def distance(a, b):
+
+def distance_old(a, b):
     a_1d = to_1d(a)
     b_1d = to_1d(b)
 
@@ -38,6 +39,11 @@ def distance(a, b):
     for i in range(len(a_1d)):
         calculation += ((float(a_1d[i]) - float(b_1d[i])) ** 2.0)
     return math.sqrt(calculation)
+
+def distance(a, b):
+    diff = a.astype(np.float32) - b.astype(np.float32)
+    return np.sum(diff * diff)
+
 
 d1 = distance(x_train[0], x_train[0])
 if d1 == 0:
@@ -52,7 +58,7 @@ print("d2: ", d2)
 print("d3: ", d3)
 
 
-def recognize_number(image_to_recognize, train_data_length):
+def recognize_number_old(image_to_recognize, train_data_length):
     euc_distances_avg = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
     euc_distances_avg_count = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
@@ -67,17 +73,32 @@ def recognize_number(image_to_recognize, train_data_length):
         if euc_distances_avg[i] == min(euc_distances_avg):
             return i
 
+
+def recognize_number(image_to_recognize, train_data_length):
+    min_distance = 99999999999999999999999999999999999.0
+    min_distance_index = 0
+    for train_imgs in range(0, train_data_length):
+        if distance(image_to_recognize, x_train[train_imgs]) < min_distance:
+            min_distance = distance(image_to_recognize, x_train[train_imgs])
+            min_distance_index = train_imgs
+
+    print(min_distance_index, min_distance)
+    return y_train[min_distance_index]
+
+
+
+
 rec_count = 0
 fail_count = 0
-for i in range(20):
+for i in range(50):
     rand_test_idx = random.randint(0, len(x_test)-1)
-    recd_num = recognize_number(x_test[rand_test_idx], 15000)
+    recd_num = recognize_number(x_test[rand_test_idx], 60000)
     if y_test[rand_test_idx] == recd_num:
         rec_count += 1
     else:
         fail_count += 1
 
-print(f"pass {rec_count} fail {fail_count}")
+print(f"percentage {rec_count / (rec_count + fail_count) * 100}% pass {rec_count} fail {fail_count}")
 
 #print("hypothesys:      ", recognize_number(x_test[rand_test_idx], 1000))
 #print("Test data labeL: ", y_test[rand_test_idx])
